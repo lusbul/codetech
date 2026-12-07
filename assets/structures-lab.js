@@ -101,6 +101,22 @@ function model(d,r,reporting=false){
  return `<div class="visual"><h4>Кімнати та переходи</h4>${svg(nodes,edges,s.added?'Є ребра A—B, B—C і A—C.':'Є лише ребра A—B та B—C.')}
  <div class="adjacency" aria-label="Список суміжності">A: ${s.added?'B, C':'B'} · B: A, C · C: ${s.added?'A, B':'B'}</div></div>`;
 }
+const pictures = {
+  array: ['Ряд комірок із кольоровими предметами', 'Уявіть, що комірки пронумеровані: щоб знайти предмет, потрібен номер позиції. У коді перший індекс — 0.'],
+  queue: ['Покупці стоять один за одним біля каси супермаркету', 'Новий покупець стає в кінець. Каса обслуговує того, хто стоїть першим. Так працює FIFO.'],
+  linked: ['Три вагони, з’єднані один за одним', 'Щоб дістатися до наступного вагона, йдемо за зв’язком. У списку це посилання next.'],
+  stack: ['Кольорові кульки в прозорій трубі, доступній лише згори', 'Щоб дістати нижню кульку, спочатку виймаємо всі над нею. Останню поклали — першою вийняли: LIFO.'],
+  set: ['Лоток з різними фігурами і повторна зірка поза лотком', 'Повторну зірку не додаємо: така фігура вже є в множині.'],
+  map: ['Різні ключі ведуть до відповідних шафок', 'Ключ відкриває свою шафку. Так само ключ у словнику знаходить відповідне значення.'],
+  hash: ['Два різні предмети прямують в одну комірку шафки', 'Два різні ключі можуть отримати той самий номер комірки. Це колізія.'],
+  tree: ['Від верхньої папки відходять гілки до вкладених папок', 'У дерева папок є корінь. Кожна вкладена папка має одну батьківську папку.'],
+  graph: ['Точки на карті з’єднані лініями, частина з яких утворює кільце', 'Один пункт може мати кілька сусідів. У графі можна прокласти шлях по колу.']
+};
+function picture(id){
+  const title={array:'Масив',queue:'Черга',linked:'Зв’язний список',stack:'Стек',set:'Множина',map:'Словник',hash:'Хеш-таблиця',tree:'Дерево',graph:'Граф'}[id];
+  const [alt,caption]=pictures[id];
+  return `<figure class="concept-picture"><img src="../assets/structures-illustrations/${id}.png" alt="${esc(alt)}" width="418" height="418" decoding="async"><figcaption><strong>${esc(title)}</strong><br>${esc(caption)}</figcaption></figure>`;
+}
 function actionButton(a,main=false){return `<button type="button" data-operation="${a.id}"${main?' class="gold"':''}>${esc(a.label)}</button>`;}
 function nav(){
  $('stations').innerHTML=items.map((d,i)=>`<button type="button" data-station="${i}" aria-pressed="${i===index}"><span>${String(i+1).padStart(2,'0')}</span> ${esc(d.title)}${labs[d.id].done?' <span aria-label="виконано">✓</span>':''}</button>`).join('');
@@ -118,6 +134,7 @@ function station(){
   <p class="goal"><b>Ваше завдання:</b> ${esc(d.goal)}</p><div id="model"></div>
   ${d.id==='playlist'?'':`<div class="actions model-actions">${d.actions.map((a,i)=>actionButton(a,i===0)).join('')}</div>`}
   <div class="feedback" id="model-feedback"></div>
+  <div class="concept-strip${d.id==='playlist'?' concept-pair':''}">${d.id==='playlist'?picture('array')+picture('queue'):picture(d.id)}</div>
   <details id="why"><summary>Що показує дослід?</summary><p>${esc(d.rule)}</p></details>
   <div class="actions model-actions"><button id="reset-model" type="button">Почати дослід спочатку</button></div>
   <div class="code-wrap"><p class="eyebrow">ПРИКЛАД НА ТРЬОХ МОВАХ</p><div class="code-head"><h4>Від схеми до коду</h4>
